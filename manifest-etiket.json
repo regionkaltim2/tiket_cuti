@@ -1,0 +1,40 @@
+{
+  "id": "./?app=tmk-etiket-cuti-kaltim2",
+  "name": "eTiket Cuti TMK - Reg Kaltim 2",
+  "short_name": "eTiket Cuti",
+  "description": "Aplikasi Monitoring & Pengajuan Tiket Cuti Pegawai TMK Reg Kaltim 2",
+  "start_url": "./index.html?app=tmk-etiket-cuti-kaltim2",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icon-etiket-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-etiket-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-etiket-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-etiket-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
