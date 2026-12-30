@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Aplikasi TIKET- CUTI Reg Kaltim 2</title>
 
-    <!-- PWA Manifest & Theme -->
-    <link rel="manifest" href="./manifest.json">
+    <!-- PWA Manifest Terisolasi (Tidak menimpa PWA lain di domain GitHub Pages yang sama) -->
+    <link rel="manifest" href="./manifest-etiket.json">
     <meta name="theme-color" content="#0f172a">
-    <meta name="description" content="Portal Monitoring & Pengajuan Tiket Cuti Pegawai TMK Reg Kaltim 2">
+    <meta name="description" content="Aplikasi Monitoring & Pengajuan Tiket Cuti Pegawai TMK Reg Kaltim 2">
 
     <!-- iOS / Apple PWA Support -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Tiket Cuti">
-    <link rel="apple-touch-icon" href="./icon-192.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <meta name="apple-mobile-web-app-title" content="eTiket Cuti">
+    <link rel="apple-touch-icon" href="./icon-etiket-192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-etiket-192.png">
 
     <style>
         * {
@@ -36,7 +36,6 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* CONTAINER UTAMA (Mendukung notch / safe-area smartphone di mode PWA standalone) */
         .app-wrapper {
             position: fixed;
             inset: 0;
@@ -51,7 +50,6 @@
             background: #0f172a;
         }
 
-        /* IFRAME GOOGLE APPS SCRIPT */
         .gas-frame {
             width: 100%;
             height: 100%;
@@ -62,7 +60,6 @@
             background: #f8fafc;
         }
 
-        /* LOADING & OFFLINE OVERLAY */
         .overlay-screen {
             position: fixed;
             inset: 0;
@@ -129,7 +126,6 @@
             background: #4338ca;
         }
 
-        /* BANNER INSTALL PWA (Hanya tampil jika browser mendukung & belum terinstall) */
         .install-banner {
             position: fixed;
             left: 12px;
@@ -205,7 +201,7 @@
     <!-- LOADING SCREEN -->
     <div id="loading" class="overlay-screen">
         <div class="spinner"></div>
-        <p class="loading-text">Memuat Portal TAP Untuk Negeri...</p>
+        <p class="loading-text">Memuat Aplikasi eTiket Cuti TMK...</p>
         <p id="loading-slow-note" class="sub-text" style="display: none;">
             Koneksi sedang lambat atau server belum merespons.
         </p>
@@ -218,7 +214,7 @@
     <div id="offline-screen" class="overlay-screen hidden">
         <p class="loading-text">Tidak Ada Koneksi Internet</p>
         <p class="sub-text">
-            Aplikasi TIKET-CUTI membutuhkan koneksi internet aktif untuk terhubung ke Google Sheets &amp; Google Drive.
+            Aplikasi eTiket Cuti membutuhkan koneksi internet aktif untuk terhubung ke Google Sheets &amp; Google Drive.
         </p>
         <button type="button" class="action-btn" onclick="checkOnlineAndReload()">
             Coba Hubungkan Kembali
@@ -226,10 +222,10 @@
     </div>
 
     <!-- PWA INSTALL PROMPT BANNER -->
-    <div id="install-banner" class="install-banner" role="region" aria-label="Install Aplikasi">
+    <div id="install-banner" class="install-banner" role="region" aria-label="Install Aplikasi eTiket Cuti">
         <div class="install-info">
-            <strong>Install Aplikasi TIKET-CUTI</strong>
-            <span>Akses lebih cepat dari layar utama seperti aplikasi native.</span>
+            <strong>Install eTiket Cuti TMK</strong>
+            <span>Aplikasi tersendiri — tidak menimpa aplikasi PWA lain Anda.</span>
         </div>
         <div class="install-actions">
             <button type="button" id="btn-pwa-install" class="btn-install">Install</button>
@@ -251,6 +247,7 @@
 
     <!-- JAVASCRIPT -->
     <script>
+        const PWA_DISMISS_KEY = "tmk_etiket_install_dismissed";
         let frameLoaded = false;
         let deferredInstallPrompt = null;
 
@@ -310,20 +307,20 @@
             }
         }
 
-        // Registrasi Service Worker PWA
+        // Registrasi Service Worker dengan scope terisolasi hanya untuk folder PWA eTiket ini
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", function () {
-                navigator.serviceWorker.register("./sw.js").catch(function (err) {
-                    console.warn("SW registration skipped:", err);
+                navigator.serviceWorker.register("./sw-etiket.js", { scope: "./" }).catch(function (err) {
+                    console.warn("SW eTiket registration skipped:", err);
                 });
             });
         }
 
-        // Tangkap event Install PWA (Android Chrome & Desktop Chrome/Edge)
+        // Tangkap event Install PWA
         window.addEventListener("beforeinstallprompt", function (e) {
             e.preventDefault();
             deferredInstallPrompt = e;
-            const dismissed = sessionStorage.getItem("pwa_install_dismissed");
+            const dismissed = sessionStorage.getItem(PWA_DISMISS_KEY);
             if (!dismissed) {
                 const banner = document.getElementById("install-banner");
                 if (banner) banner.classList.add("show");
@@ -345,7 +342,7 @@
         const btnDismiss = document.getElementById("btn-pwa-dismiss");
         if (btnDismiss) {
             btnDismiss.addEventListener("click", function () {
-                sessionStorage.setItem("pwa_install_dismissed", "1");
+                sessionStorage.setItem(PWA_DISMISS_KEY, "1");
                 const banner = document.getElementById("install-banner");
                 if (banner) banner.classList.remove("show");
             });
